@@ -1,0 +1,8 @@
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { useEvent } from '@/stores/EventContext';
+const schema=z.object({title:z.string().trim().min(3,'Enter a session title.'),time:z.string().regex(/^\d{2}:\d{2}$/,'Choose a start time.'),room:z.string().trim().min(2,'Enter a room.'),speaker:z.string().trim().min(2,'Enter a speaker or host.'),type:z.string()});
+interface Props {onComplete:()=>void;}
+export default function SessionForm({onComplete}:Props){const {update}=useEvent();const {register,handleSubmit,formState:{errors}}=useForm<z.infer<typeof schema>>({resolver:zodResolver(schema),defaultValues:{time:'09:00',type:'Session'}});return <form className="space-y-4" onSubmit={handleSubmit(values=>{update(s=>({...s,sessions:[...s.sessions,{...values,id:crypto.randomUUID()}].sort((a,b)=>a.time.localeCompare(b.time))}),'Schedule session added');toast.success('Session added to the demo schedule.');onComplete();})}>{(['title','time','room','speaker'] as const).map(field=><div key={field}><label htmlFor={`session-${field}`} className="mb-2 block text-sm font-medium capitalize">{field}</label><input id={`session-${field}`} className="field" type={field==='time'?'time':'text'} {...register(field)}/>{errors[field]&&<p role="alert" className="mt-1 text-sm text-destructive">Error: {errors[field]?.message}</p>}</div>)}<label className="block text-sm font-medium" htmlFor="session-type">Session type</label><select id="session-type" className="field" {...register('type')}>{['Session','Keynote','Workshop','Panel','Hospitality','Quiz'].map(t=><option key={t}>{t}</option>)}</select><button className="btn-primary w-full">Add session</button></form>;}

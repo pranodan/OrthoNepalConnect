@@ -1,0 +1,9 @@
+import { Link } from 'react-router-dom';
+import { Monitor, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import PageHeading from '@/components/features/PageHeading';
+import QuizQuestion from '@/components/features/QuizQuestion';
+import QuizControls from '@/components/features/QuizControls';
+import QuizDistribution from '@/components/features/QuizDistribution';
+import { useEvent } from '@/stores/EventContext';
+import { quizPoints } from '@/lib/eventLogic';
+export default function Quiz(){const {state}=useEvent();return <><PageHeading title="The orthopaedic challenge." description="Audience engagement, operator-confirmed lifelines, and independent stage-team scoring." action={<Link to="/display" className="btn"><Monitor size={16}/>Open big screen</Link>}/><div className="mb-6 flex flex-wrap gap-3"><span className="tag"><ShieldCheck size={14}/>LOCAL DEMO CONSOLE</span><Link className="flex min-h-8 items-center gap-1 text-sm font-semibold text-primary" to="/attendee?view=quiz">Respond as demo attendee <ArrowUpRight size={15}/></Link></div><div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]"><div className="space-y-6"><QuizQuestion/>{['distribution','revealed','complete'].includes(state.quiz.phase)&&<QuizDistribution/>}<section className="panel"><h2 className="font-bold">Audience score ledger</h2><div className="mt-4 flex items-center justify-between rounded-lg bg-background p-4"><div><p className="text-sm font-semibold">Demo attendee</p><p className="mt-1 text-xs text-muted-foreground">One question · latest selection · no double award</p></div><strong className="text-2xl text-primary">{quizPoints(state.quiz)} <span className="text-xs font-normal">pt</span></strong></div><p className="mt-3 text-xs text-muted-foreground">Only the current demo response is scored. This is not a multi-participant or audited server ledger.</p></section></div><QuizControls/></div></>;}

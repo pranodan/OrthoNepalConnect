@@ -1,0 +1,3 @@
+import { Link } from 'react-router-dom';
+import { Mountain } from 'lucide-react';
+export default function NotFound(){return <main className="flex min-h-screen items-center justify-center p-6"><section className="panel max-w-md text-center"><Mountain className="mx-auto mb-4 text-primary" size={40}/><p className="eyebrow">404 · OFF THE TRAIL</p><h1 className="mt-3 text-2xl font-bold">This page isn’t on the agenda.</h1><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Return to your event workspace to continue.</p><Link to="/" className="btn-primary mt-6">Back to event overview</Link></section></main>;}

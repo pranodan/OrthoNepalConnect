@@ -1,0 +1,12 @@
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { useCloudAction, useCloudData } from '@/hooks/useCloudData';
+import type { CloudParticipant } from '@/types/connect';
+const schema = z.object({ participant_id:z.string().uuid('Select an attendee.'),reason:z.string().trim().min(5),action:z.enum(['meal.manual','meal.entitlement']),eligible:z.string() });
+interface Props { eventId:string;mealId:string;device:string; }
+export default function MealOverrideForm({eventId,mealId,device}:Props) {
+ const people = useCloudData<CloudParticipant[]>(eventId,'participants.list'); const action = useCloudAction<{status?:string}>(eventId); const {register,handleSubmit,formState:{errors}}=useForm<z.infer<typeof schema>>({resolver:zodResolver(schema),defaultValues:{action:'meal.manual',eligible:'true'}});
+ return <form className="mt-5 space-y-4" onSubmit={handleSubmit(values => action.mutate({action:values.action,payload:{...values,meal_id:mealId,device_id:device,idempotency_key:crypto.randomUUID(),eligible:values.eligible==='true'}},{onSuccess:result=>toast.success(result.status?`Check-in ${result.status}`:'Entitlement saved and audited.')}))}><label htmlFor="override-person" className="block font-medium">Attendee</label><select id="override-person" className="field" {...register('participant_id')}><option value="">Select attendee</option>{people.data?.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select><label htmlFor="override-action" className="block font-medium">Action</label><select id="override-action" className="field" {...register('action')}><option value="meal.manual">Manual check-in (bypass eligibility)</option><option value="meal.entitlement">Set meal eligibility</option></select><label htmlFor="override-eligible" className="block font-medium">Meal entitlement</label><select id="override-eligible" className="field" {...register('eligible')}><option value="true">Eligible</option><option value="false">Not eligible</option></select><label htmlFor="override-reason" className="block font-medium">Required audit reason</label><input id="override-reason" className="field" {...register('reason')}/>{Object.entries(errors).map(([field,error])=><p key={field} role="alert" className="text-sm text-destructive">Error: {error.message}</p>)}<button className="btn-primary w-full" disabled={action.isPending}>Confirm audited action</button></form>;
+}

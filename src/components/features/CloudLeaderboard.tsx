@@ -1,0 +1,4 @@
+import type { LeaderboardEntry } from '@/types/connect';
+export default function CloudLeaderboard({ entries }: { entries: LeaderboardEntry[] }) {
+ return <section className="panel"><h2 className="text-xl font-bold">Audience leaderboard</h2><p className="mt-2 text-sm text-muted-foreground">Event-global quiz points · separate from games</p>{entries.length ? <ol className="mt-5 space-y-3">{entries.map((entry,index) => <li key={`${entry.rank}-${index}`} className="flex items-center gap-4 rounded-xl bg-background p-4"><strong className="w-8 text-primary">#{entry.rank}</strong><span className="flex-1 font-medium">{entry.display_name}</span><strong className="text-xl text-primary">{entry.points}<span className="ml-1 text-sm font-normal">pt</span></strong></li>)}</ol> : <p className="mt-5 leading-relaxed text-muted-foreground">Complete the first question to publish the audience rankings.</p>}</section>;
+}

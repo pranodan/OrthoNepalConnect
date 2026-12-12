@@ -1,0 +1,2 @@
+[functions.connect-api]
+verify_jwt = false

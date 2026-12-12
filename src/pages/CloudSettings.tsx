@@ -1,0 +1,4 @@
+import { useCloudEvent } from '@/pages/CloudEvent';
+import EventSettingsForm from '@/components/forms/EventSettingsForm';
+import EventTeamForm from '@/components/forms/EventTeamForm';
+export default function CloudSettings() {const event=useCloudEvent();return <div className="grid items-start gap-6 lg:grid-cols-[1.3fr_1fr]"><section className="panel"><h2 className="text-xl font-bold">Event configuration</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Publication and access windows are enforced on credential exchange and every participant request.</p><EventSettingsForm event={event}/></section><section className="panel"><h2 className="text-xl font-bold">Scoped event team</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Staff must create a verified organizer account before you grant their event role.</p><EventTeamForm eventId={event.id}/></section></div>;}
